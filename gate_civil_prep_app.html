@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GATEPrep.CE — Civil Engineering GATE Preparation</title>
+<meta name="description" content="AI-powered GATE Civil Engineering preparation app with personalized study plans, MCQs, AI tutor, and progress tracking.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0a0f1e;--navy2:#0d1428;--navy3:#111827;--card:#131d35;--card2:#1a2540;
+    --cyan:#00d4ff;--cyan2:#00b8d9;--lime:#a3e635;--lime2:#84cc16;
+    --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+    --border:#1e2d4a;--border2:#2a3a5c;
+    --red:#f87171;--amber:#fbbf24;--green:#4ade80;
+    --subj-struct:#3b82f6;--subj-fluid:#06b6d4;--subj-geo:#8b5cf6;
+    --subj-math:#f59e0b;--subj-trans:#10b981;--subj-env:#f97316;
+    --subj-surv:#ec4899;--subj-rcc:#6366f1;--subj-aptitude:#14b8a6;
+  }
+  body{font-family:'Space Grotesk',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:80px}
+
+  /* Nav */
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:100;padding:8px 0 12px;transition:transform 0.3s ease,opacity 0.3s ease}
+  .bottom-nav.nav-hidden{transform:translateX(-50%) translateY(100%);opacity:0;pointer-events:none}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 4px;transition:all 0.2s}
+  .nav-icon{font-size:20px;transition:transform 0.2s}
+  .nav-label{font-size:10px;color:var(--text3);transition:color 0.2s;font-weight:500;letter-spacing:0.5px}
+  .nav-item.active .nav-label{color:var(--cyan)}
+  .nav-item.active .nav-icon{transform:scale(1.15)}
+  .nav-item:hover .nav-label{color:var(--text2)}
+
+  /* Screens */
+  .screen{display:none;padding:0;animation:fadeIn 0.3s ease}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Onboarding */
+  .onboard{min-height:100vh;display:flex;flex-direction:column;padding:40px 24px;position:relative;overflow:hidden}
+  .onboard-bg{position:absolute;top:-100px;right:-100px;width:300px;height:300px;background:radial-gradient(circle,rgba(0,212,255,0.08) 0%,transparent 70%);pointer-events:none}
+  .onboard-logo{display:flex;align-items:center;gap:10px;margin-bottom:48px}
+  .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--cyan),var(--lime));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .logo-text{font-size:18px;font-weight:700;letter-spacing:-0.5px}
+  .logo-sub{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+  .onboard-step{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .step-num{font-size:11px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:12px}
+  .step-title{font-size:28px;font-weight:700;line-height:1.2;margin-bottom:8px;letter-spacing:-0.5px}
+  .step-sub{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:32px}
+  .form-field{margin-bottom:20px}
+  .field-label{font-size:12px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:8px;display:block}
+  .field-input{width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:14px 16px;color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:border-color 0.2s}
+  .field-input:focus{border-color:var(--cyan)}
+  .option-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .option-btn{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:14px;color:var(--text2);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;text-align:center}
+  .option-btn.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,0.08)}
+  .option-btn:hover{border-color:var(--border2);color:var(--text)}
+  .btn-primary{width:100%;background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#000;border:none;border-radius:12px;padding:16px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;margin-top:8px}
+  .btn-primary:hover{opacity:0.9;transform:translateY(-1px)}
+  .btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+  .btn-secondary{width:100%;background:rgba(163,230,53,0.12);border:1px solid rgba(163,230,53,0.3);color:var(--lime);border-radius:12px;padding:14px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-secondary:hover{background:rgba(163,230,53,0.2)}
+  .progress-dots{display:flex;gap:6px;margin-bottom:32px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:all 0.3s}
+  .dot.active{width:20px;border-radius:3px;background:var(--cyan)}
+
+  /* Dashboard */
+  .header{padding:20px 20px 0;display:flex;justify-content:space-between;align-items:center}
+  .greeting{font-size:12px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-weight:500}
+  .user-name{font-size:20px;font-weight:700;letter-spacing:-0.3px;margin-top:2px}
+  .header-right{display:flex;align-items:center;gap:10px}
+  .streak-badge{display:flex;align-items:center;gap:6px;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--amber)}
+  .settings-btn{width:36px;height:36px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all 0.2s}
+  .settings-btn:hover{border-color:var(--border2);transform:rotate(45deg)}
+
+  .hero-card{margin:16px 20px;background:linear-gradient(135deg,#0d1f3c,#0a1628);border:1px solid var(--border2);border-radius:16px;padding:20px;position:relative;overflow:hidden;cursor:pointer;transition:border-color 0.2s}
+  .hero-card:hover{border-color:var(--cyan)}
+  .hero-card::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(0,212,255,0.12),transparent 70%);pointer-events:none}
+  .day-label{font-size:11px;color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+  .today-subject{font-size:22px;font-weight:700;margin:6px 0 4px;letter-spacing:-0.5px}
+  .today-topic{font-size:14px;color:var(--text2);line-height:1.4}
+  .hero-meta{display:flex;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+  .meta-item{display:flex;flex-direction:column;gap:2px}
+  .meta-val{font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace}
+  .meta-key{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px}
+
+  .progress-ring-wrap{position:absolute;right:20px;top:20px}
+  svg.ring{transform:rotate(-90deg)}
+  .ring-bg{fill:none;stroke:var(--border);stroke-width:4}
+  .ring-prog{fill:none;stroke:var(--cyan);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 0.8s ease}
+  .ring-text{font-size:13px;font-weight:700;fill:var(--text);font-family:'Space Grotesk',sans-serif;text-anchor:middle;dominant-baseline:middle}
+
+  .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px;margin-top:4px}
+  .quick-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+  .quick-card::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:0;transition:opacity 0.2s}
+  .quick-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+  .quick-card:hover::after{opacity:1}
+  .qc-icon{font-size:24px;margin-bottom:10px}
+  .qc-title{font-size:13px;font-weight:600;margin-bottom:3px}
+  .qc-sub{font-size:11px;color:var(--text3);line-height:1.4}
+  .qc-accent{position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%}
+
+  .section-title{font-size:12px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;padding:16px 20px 8px}
+
+  /* Subject colors */
+  .c-math{color:var(--subj-math)} .c-struct{color:var(--subj-struct)}
+  .c-fluid{color:var(--subj-fluid)} .c-geo{color:var(--subj-geo)}
+  .c-trans{color:var(--subj-trans)} .c-env{color:var(--subj-env)}
+  .c-surv{color:var(--subj-surv)} .c-rcc{color:var(--subj-rcc)}
+  .bg-math{background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2)}
+  .bg-struct{background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.2)}
+  .bg-fluid{background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.2)}
+  .bg-geo{background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.2)}
+  .bg-trans{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2)}
+
+  /* Study page */
+  .page-header{padding:20px 20px 16px;display:flex;align-items:center;gap:12px}
+  .back-btn{width:36px;height:36px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0;transition:all 0.2s}
+  .back-btn:hover{border-color:var(--border2)}
+  .page-title{font-size:18px;font-weight:700;letter-spacing:-0.3px}
+  .page-sub{font-size:12px;color:var(--text3);margin-top:2px}
+
+  .study-day-nav{display:flex;align-items:center;justify-content:space-between;margin:0 20px 12px;gap:8px}
+  .day-nav-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;color:var(--text2);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px}
+  .day-nav-btn:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan)}
+  .day-nav-btn:disabled{opacity:0.3;cursor:not-allowed}
+  .day-nav-info{font-size:13px;font-weight:600;color:var(--text2);text-align:center}
+
+  .topic-banner{margin:0 20px 20px;padding:20px;border-radius:14px;border:1px solid}
+  .topic-banner .tb-subject{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+  .topic-banner .tb-topic{font-size:20px;font-weight:700;letter-spacing:-0.3px}
+  .topic-banner .tb-meta{font-size:12px;opacity:0.7;margin-top:6px}
+
+  .content-block{margin:0 20px 16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .cb-label{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .cb-body{font-size:14px;color:var(--text2);line-height:1.7}
+  .cb-body p{margin-bottom:10px}
+
+  .video-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all 0.2s}
+  .video-item:last-child{border-bottom:none;padding-bottom:0}
+  .video-item:hover{opacity:0.8;transform:translateX(4px)}
+  .video-thumb{width:80px;height:52px;background:var(--navy);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;position:relative}
+  .video-thumb-img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+  .play-overlay{position:absolute;width:22px;height:22px;background:rgba(0,0,0,0.7);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .video-info .vi-title{font-size:13px;font-weight:500;line-height:1.4;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .video-info .vi-meta{font-size:11px;color:var(--text3)}
+  .yt-external{font-size:9px;color:var(--cyan);letter-spacing:0.5px;margin-top:2px;display:flex;align-items:center;gap:3px}
+
+  .mark-done-btn{width:calc(100% - 40px);margin:0 20px 12px;background:linear-gradient(135deg,rgba(163,230,53,0.15),rgba(163,230,53,0.08));border:1px solid rgba(163,230,53,0.3);border-radius:12px;padding:14px;color:var(--lime);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .mark-done-btn.done{background:rgba(163,230,53,0.2);border-color:var(--lime2)}
+  .mark-done-btn:hover:not(.done){background:rgba(163,230,53,0.2)}
+  .mark-done-btn:disabled{opacity:0.6;cursor:not-allowed}
+
+  .next-topic-btn{width:calc(100% - 40px);margin:0 20px 20px;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border:none;border-radius:12px;padding:14px;color:#000;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .next-topic-btn:hover{opacity:0.9;transform:translateY(-1px)}
+
+  /* Assignment */
+  .question-card{margin:0 20px 12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .q-num{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:8px}
+  .q-text{font-size:14px;line-height:1.6;margin-bottom:14px;font-weight:500}
+  .q-options{display:flex;flex-direction:column;gap:8px}
+  .q-opt{background:var(--navy2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;text-align:left;color:var(--text2);font-family:inherit;display:flex;align-items:center;gap:10px}
+  .q-opt:hover:not(:disabled){border-color:var(--border2);color:var(--text)}
+  .q-opt.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,0.06)}
+  .q-opt.correct{border-color:var(--green);color:var(--green);background:rgba(74,222,128,0.08)}
+  .q-opt.wrong{border-color:var(--red);color:var(--red);background:rgba(248,113,113,0.08)}
+  .q-opt:disabled{cursor:default}
+  .opt-letter{width:22px;height:22px;border-radius:6px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+  .explanation{margin-top:12px;padding:10px 12px;background:rgba(0,212,255,0.06);border-radius:8px;border-left:3px solid var(--cyan);font-size:12px;color:var(--text2);line-height:1.5;display:none}
+  .explanation.show{display:block}
+  .score-banner{margin:0 20px 16px;padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(0,212,255,0.1),rgba(0,184,217,0.05));border:1px solid rgba(0,212,255,0.2);text-align:center}
+  .score-val{font-size:36px;font-weight:700;color:var(--cyan);font-family:'JetBrains Mono',monospace}
+  .score-label{font-size:12px;color:var(--text3);margin-top:2px}
+
+  /* Chat */
+  .chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 144px)}
+  .chat-messages{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+  .chat-messages::-webkit-scrollbar{width:2px}
+  .chat-messages::-webkit-scrollbar-thumb{background:var(--border2)}
+  .msg{max-width:85%;display:flex;flex-direction:column;gap:4px}
+  .msg.user{align-self:flex-end;align-items:flex-end}
+  .msg.bot{align-self:flex-start;align-items:flex-start}
+  .msg-bubble{padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.6}
+  .msg.user .msg-bubble{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#000;border-bottom-right-radius:4px}
+  .msg.bot .msg-bubble{background:var(--card);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:4px}
+  .msg-time{font-size:10px;color:var(--text3);padding:0 4px}
+  .chat-input-wrap{padding:12px 20px;background:var(--navy);border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end}
+  .chat-input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-family:inherit;font-size:13px;outline:none;resize:none;min-height:44px;max-height:120px;transition:border-color 0.2s;line-height:1.5}
+  .chat-input:focus{border-color:var(--cyan)}
+  .send-btn{width:44px;height:44px;background:var(--cyan);border:none;border-radius:12px;cursor:pointer;font-size:18px;flex-shrink:0;transition:all 0.2s;display:flex;align-items:center;justify-content:center}
+  .send-btn:hover{background:var(--cyan2);transform:scale(1.05)}
+  .send-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+  .typing-indicator{display:flex;gap:4px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:14px;border-bottom-left-radius:4px;width:fit-content}
+  .typing-dot{width:6px;height:6px;background:var(--text3);border-radius:50%;animation:typingBounce 1.2s infinite}
+  .typing-dot:nth-child(2){animation-delay:0.2s}
+  .typing-dot:nth-child(3){animation-delay:0.4s}
+  @keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+  .chat-quick{display:flex;gap:8px;padding:8px 20px;overflow-x:auto}
+  .chat-quick::-webkit-scrollbar{display:none}
+  .quick-chip{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:11px;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all 0.2s;font-family:inherit;flex-shrink:0}
+  .quick-chip:hover{border-color:var(--cyan);color:var(--cyan)}
+
+  /* Timetable */
+  .cal-header{display:flex;justify-content:space-between;align-items:center;padding:0 20px;margin-bottom:12px}
+  .cal-nav{display:flex;gap:8px;align-items:center}
+  .cal-btn{width:32px;height:32px;background:var(--card);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text)}
+  .cal-btn:hover:not(:disabled){border-color:var(--border2)}
+  .cal-btn:disabled{opacity:0.3;cursor:not-allowed}
+  .cal-btn.today-btn{font-size:10px;width:auto;padding:0 10px;font-weight:600;letter-spacing:0.5px;font-family:inherit;color:var(--cyan);border-color:rgba(0,212,255,0.3)}
+  .cal-btn.today-btn:hover{background:rgba(0,212,255,0.08)}
+  .cal-month{font-size:14px;font-weight:600;min-width:100px;text-align:center}
+  .cal-grid{margin:0 20px;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border)}
+  .cal-day-label{padding:8px;text-align:center;font-size:10px;color:var(--text3);font-weight:600;letter-spacing:0.5px}
+  .cal-cells{display:grid;grid-template-columns:repeat(7,1fr)}
+  .cal-cell{padding:6px 4px;min-height:50px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);cursor:pointer;transition:all 0.2s;position:relative}
+  .cal-cell:nth-child(7n){border-right:none}
+  .cal-cell:hover{background:rgba(255,255,255,0.03)}
+  .cal-cell.today{background:rgba(0,212,255,0.06)}
+  .cal-cell.empty{cursor:default;background:transparent}
+  .cal-date{font-size:11px;font-weight:600;margin-bottom:4px;text-align:center}
+  .cal-cell.today .cal-date{color:var(--cyan)}
+  .cal-subj-dot{width:24px;height:24px;border-radius:6px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;letter-spacing:0px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)}
+  .legend-dot{width:10px;height:10px;border-radius:3px}
+  .detail-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:flex-end;justify-content:center}
+  .detail-modal.open{display:flex}
+  .detail-modal-backdrop{position:absolute;inset:0;cursor:pointer}
+  .detail-sheet{background:var(--card2);border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:480px;animation:slideUp 0.3s ease;position:relative;z-index:1}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet-handle{width:40px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px}
+
+  /* Progress */
+  .stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 20px;margin-bottom:16px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+  .stat-num{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:-1px}
+  .stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+  .subj-bar{margin:0 20px 10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .bar-row:last-child{margin-bottom:0}
+  .bar-name{font-size:11px;color:var(--text2);width:72px;flex-shrink:0;font-weight:500}
+  .bar-track{flex:1;background:var(--border);border-radius:4px;height:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width 1s ease}
+  .bar-pct{font-size:11px;color:var(--text3);width:30px;text-align:right;font-family:'JetBrains Mono',monospace}
+  .weekly-chart{margin:0 20px 16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .chart-bars{display:flex;gap:6px;align-items:flex-end;height:80px;margin-top:8px}
+  .chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .chart-bar{width:100%;border-radius:4px 4px 0 0;transition:height 0.8s ease;min-height:4px}
+  .chart-day{font-size:9px;color:var(--text3);font-weight:600}
+  .chart-score{font-size:8px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+
+  /* Loader */
+  .loader{display:inline-flex;gap:4px;padding:8px 0}
+  .loader span{width:6px;height:6px;background:var(--cyan);border-radius:50%;animation:typingBounce 1.2s infinite}
+  .loader span:nth-child(2){animation-delay:0.2s}
+  .loader span:nth-child(3){animation-delay:0.4s}
+
+  /* Generating overlay */
+  .gen-overlay{position:fixed;inset:0;background:rgba(10,15,30,0.95);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+  .gen-overlay.hidden{display:none}
+  .gen-spinner{width:60px;height:60px;border:3px solid var(--border2);border-top-color:var(--cyan);border-radius:50%;animation:spin 0.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .gen-title{font-size:18px;font-weight:700;text-align:center}
+  .gen-sub{font-size:13px;color:var(--text2);text-align:center;max-width:260px;line-height:1.5}
+  .gen-progress{width:200px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+  .gen-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:2px;animation:genFill 4s ease forwards}
+  @keyframes genFill{from{width:0}to{width:90%}}
+
+  /* Settings Modal */
+  .settings-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:250;align-items:center;justify-content:center}
+  .settings-modal.open{display:flex}
+  .settings-sheet{background:var(--card2);border-radius:16px;padding:24px;width:calc(100% - 40px);max-width:400px;position:relative;z-index:1}
+  .settings-title{font-size:18px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+  .settings-item{padding:14px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .settings-item:last-child{border-bottom:none}
+  .si-label{font-size:13px;font-weight:500}
+  .si-value{font-size:13px;color:var(--text3)}
+  .reset-btn{width:100%;margin-top:16px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:10px;padding:12px;color:var(--red);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+  .reset-btn:hover{background:rgba(248,113,113,0.2)}
+
+  /* Toast */
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:12px 20px;font-size:13px;font-weight:500;z-index:400;display:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+  .toast.show{display:block;animation:toastIn 0.3s ease}
+  @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+  /* Scrollbars */
+  .screen::-webkit-scrollbar{width:2px}
+  .screen::-webkit-scrollbar-thumb{background:var(--border2)}
+  .screen{overflow-y:auto;max-height:100vh;padding-bottom:80px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Generating Overlay -->
+  <div class="gen-overlay hidden" id="genOverlay">
+    <div class="gen-spinner"></div>
+    <div class="gen-title">Building Your Study Plan</div>
+    <div class="gen-sub" id="genMsg">Analyzing GATE syllabus and creating your personalized timetable...</div>
+    <div class="gen-progress"><div class="gen-fill"></div></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Settings Modal -->
+  <div class="settings-modal" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+    <div class="settings-sheet">
+      <div class="settings-title">⚙️ Settings</div>
+      <div class="settings-item">
+        <span class="si-label">Name</span>
+        <span class="si-value" id="set-name">—</span>
+      </div>
+      <div class="settings-item">
+        <span class="si-label">Duration</span>
+        <span class="si-value" id="set-duration">—</span>
+      </div>
+      <div class="settings-item">
+        <span class="si-label">Daily Hours</span>
+        <span class="si-value" id="set-hours">—</span>
+      </div>
+      <div class="settings-item">
+        <span class="si-label">Start Date</span>
+        <span class="si-value" id="set-start">—</span>
+      </div>
+      <div class="settings-item">
+        <span class="si-label">Topics Completed</span>
+        <span class="si-value" id="set-done">—</span>
+      </div>
+      <button class="reset-btn" onclick="resetApp()">🗑️ Reset All Data & Start Over</button>
+      <button onclick="closeSettings()" style="width:100%;margin-top:8px;background:var(--border);border:none;border-radius:10px;padding:12px;color:var(--text2);font-family:inherit;font-size:13px;cursor:pointer">Close</button>
+    </div>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div class="screen active" id="screen-onboard">
+    <div class="onboard">
+      <div class="onboard-bg"></div>
+      <div class="onboard-logo">
+        <div class="logo-icon">🏗️</div>
+        <div>
+          <div class="logo-text">GATEPrep.CE</div>
+          <div class="logo-sub">Civil Engineering</div>
+        </div>
+      </div>
+      <div class="progress-dots" id="progressDots">
+        <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="onboard-step" id="onboardContent"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="screen" id="screen-dashboard">
+    <div class="header">
+      <div>
+        <div class="greeting" id="dash-greeting">Good morning 👋</div>
+        <div class="user-name" id="dash-name">Loading...</div>
+      </div>
+      <div class="header-right">
+        <div class="streak-badge">🔥 <span id="dash-streak">0</span> day streak</div>
+        <div class="settings-btn" onclick="openSettings()" title="Settings">⚙️</div>
+      </div>
+    </div>
+
+    <div class="hero-card" id="heroCard" onclick="goToStudy()">
+      <div>
+        <div class="day-label" id="hero-day">Day 1 · Today</div>
+        <div class="today-subject" id="hero-subject">Loading...</div>
+        <div class="today-topic" id="hero-topic">Generating your study plan...</div>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <div class="meta-val" id="hero-dayn" style="color:var(--cyan)">—</div>
+            <div class="meta-key">Day</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-val" id="hero-total" style="color:var(--lime)">—</div>
+            <div class="meta-key">Total Days</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-val" id="hero-done" style="color:var(--amber)">0</div>
+            <div class="meta-key">Completed</div>
+          </div>
+        </div>
+      </div>
+      <div class="progress-ring-wrap">
+        <svg class="ring" width="64" height="64" viewBox="0 0 64 64">
+          <circle class="ring-bg" cx="32" cy="32" r="28"/>
+          <circle class="ring-prog" id="ringProg" cx="32" cy="32" r="28" stroke-dasharray="176" stroke-dashoffset="176"/>
+        </svg>
+        <svg style="position:absolute;top:0;left:0;width:64px;height:64px">
+          <text class="ring-text" x="32" y="32" id="ringPct">0%</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <div class="quick-card bg-fluid" onclick="goToStudy()">
+        <div class="qc-icon">📖</div>
+        <div class="qc-title">Today's Study</div>
+        <div class="qc-sub">Topic + Videos + Summary</div>
+        <div class="qc-accent" style="background:var(--cyan)"></div>
+      </div>
+      <div class="quick-card bg-math" onclick="navigate('screen-assignment')">
+        <div class="qc-icon">📝</div>
+        <div class="qc-title">Daily MCQs</div>
+        <div class="qc-sub">5 GATE-style questions</div>
+        <div class="qc-accent" style="background:var(--amber)"></div>
+      </div>
+      <div class="quick-card bg-geo" onclick="navigate('screen-chat')">
+        <div class="qc-icon">🤖</div>
+        <div class="qc-title">AI Tutor</div>
+        <div class="qc-sub">Ask any doubt</div>
+        <div class="qc-accent" style="background:var(--subj-geo)"></div>
+      </div>
+      <div class="quick-card bg-trans" onclick="navigate('screen-timetable')">
+        <div class="qc-icon">📅</div>
+        <div class="qc-title">Timetable</div>
+        <div class="qc-sub">Full study calendar</div>
+        <div class="qc-accent" style="background:var(--subj-trans)"></div>
+      </div>
+    </div>
+
+    <div class="section-title">Essential Skills: CAD Course</div>
+    <div class="hero-card" style="margin-top:0; margin-bottom: 16px; background:linear-gradient(135deg,#1e1b4b,#312e81); cursor:pointer; border-color: rgba(99,102,241,0.3);" onclick="window.open('https://www.youtube.com/results?search_query=AutoCAD+for+Civil+Engineers+Tutorial+For+Beginners+Complete', '_blank')">
+      <div>
+        <div class="day-label" style="color:var(--lime)">Daily Skill Building</div>
+        <div class="today-subject">AutoCAD for Civil Engineers</div>
+        <div class="today-topic">Beginner to Advanced Masterclass</div>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <div class="meta-val" style="color:var(--cyan)">45 mins</div>
+            <div class="meta-key">Watch Time</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-val" style="color:var(--red)">11:59 PM</div>
+            <div class="meta-key">Deadline Today</div>
+          </div>
+        </div>
+      </div>
+      <div class="progress-ring-wrap" style="display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(99,102,241,0.2);border-radius:50%;width:56px;height:56px;top:20px;right:20px;border:1px solid rgba(99,102,241,0.4)">
+        ▶️
+      </div>
+    </div>
+
+    <div class="section-title">AI Motivational Quote</div>
+    <div class="content-block">
+      <div class="cb-body" id="dash-quote" style="font-style:italic;font-size:13px;color:var(--text2)">
+        <div class="loader"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDY PAGE -->
+  <div class="screen" id="screen-study">
+    <div class="page-header">
+      <div class="back-btn" onclick="navigate('screen-dashboard')">←</div>
+      <div>
+        <div class="page-title">Study</div>
+        <div class="page-sub" id="study-daynum">Day 1</div>
+      </div>
+    </div>
+    <div class="study-day-nav">
+      <button class="day-nav-btn" id="prevDayBtn" onclick="changeStudyDay(-1)">← Prev</button>
+      <div class="day-nav-info" id="studyDayInfo">Day 1 of 1</div>
+      <button class="day-nav-btn" id="nextDayBtn" onclick="changeStudyDay(1)">Next →</button>
+    </div>
+    <div class="topic-banner bg-fluid" id="studyBanner">
+      <div class="tb-subject" style="color:var(--cyan)" id="study-subject">Fluid Mechanics</div>
+      <div class="tb-topic" id="study-topic">Loading...</div>
+      <div class="tb-meta" id="study-meta">~2 hrs estimated</div>
+    </div>
+    <div class="content-block">
+      <div class="cb-label">📹 Video Lectures</div>
+      <div id="video-list">
+        <div style="color:var(--text3);font-size:13px">
+          <div class="loader"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="content-block">
+      <div class="cb-label">🧠 Topic Summary</div>
+      <div class="cb-body" id="study-summary">
+        <div class="loader"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+    <button class="mark-done-btn" id="markDoneBtn" onclick="markDone()">✓ Mark Topic as Done</button>
+    <div id="nextTopicWrap"></div>
+  </div>
+
+  <!-- ASSIGNMENT -->
+  <div class="screen" id="screen-assignment">
+    <div class="page-header">
+      <div class="back-btn" onclick="navigate('screen-dashboard')">←</div>
+      <div>
+        <div class="page-title">Daily Assignment</div>
+        <div class="page-sub" id="assign-topic-label">Loading topic...</div>
+      </div>
+    </div>
+    <div id="assignment-content">
+      <div style="padding:40px;text-align:center">
+        <div class="loader"><span></span><span></span><span></span></div>
+        <div style="margin-top:16px;font-size:13px;color:var(--text3)">Generating GATE-style questions...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI CHAT -->
+  <div class="screen" id="screen-chat">
+    <div class="page-header" style="padding-bottom:8px">
+      <div class="back-btn" onclick="navigate('screen-dashboard')">←</div>
+      <div>
+        <div class="page-title">AI Tutor</div>
+        <div class="page-sub">GATE Civil Expert · Always Online</div>
+      </div>
+      <div style="margin-left:auto;width:10px;height:10px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green)"></div>
+    </div>
+    <div class="chat-quick" id="chatQuick">
+      <button class="quick-chip" onclick="sendQuick('Explain Bernoulli equation with GATE example')">Bernoulli's equation</button>
+      <button class="quick-chip" onclick="sendQuick('What is effective stress in soil mechanics?')">Effective stress</button>
+      <button class="quick-chip" onclick="sendQuick('Explain simply supported beam with UDL')">Beam analysis</button>
+      <button class="quick-chip" onclick="sendQuick('GATE Civil weightage for each subject?')">Exam strategy</button>
+    </div>
+    <div class="chat-wrap">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-wrap">
+        <textarea class="chat-input" id="chatInput" placeholder="Ask any Civil Engineering doubt..." rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMETABLE -->
+  <div class="screen" id="screen-timetable">
+    <div class="page-header">
+      <div class="back-btn" onclick="navigate('screen-dashboard')">←</div>
+      <div>
+        <div class="page-title">Study Timetable</div>
+        <div class="page-sub" id="tt-range">Full preparation calendar</div>
+      </div>
+    </div>
+    <div class="cal-header">
+      <div class="cal-nav">
+        <div class="cal-btn" id="calPrevBtn" onclick="changeMonth(-1)">‹</div>
+        <div class="cal-month" id="cal-month-label">Month 1</div>
+        <div class="cal-btn" id="calNextBtn" onclick="changeMonth(1)">›</div>
+        <div class="cal-btn today-btn" onclick="goToTodayMonth()">TODAY</div>
+      </div>
+      <div style="font-size:11px;color:var(--text3)" id="cal-progress-label">0 / 0 days</div>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-days-header">
+        <div class="cal-day-label">S</div><div class="cal-day-label">M</div><div class="cal-day-label">T</div>
+        <div class="cal-day-label">W</div><div class="cal-day-label">T</div><div class="cal-day-label">F</div><div class="cal-day-label">S</div>
+      </div>
+      <div class="cal-cells" id="calCells"></div>
+    </div>
+    <div class="legend" id="ttLegend"></div>
+    <div class="detail-modal" id="detailModal">
+      <div class="detail-modal-backdrop" onclick="closeDetail()"></div>
+      <div class="detail-sheet">
+        <div class="sheet-handle"></div>
+        <div id="detailContent"></div>
+        <button onclick="closeDetail()" style="width:100%;margin-top:16px;background:var(--border);border:none;border-radius:10px;padding:12px;color:var(--text2);font-family:inherit;font-size:13px;cursor:pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="screen" id="screen-progress">
+    <div class="page-header">
+      <div class="back-btn" onclick="navigate('screen-dashboard')">←</div>
+      <div><div class="page-title">Progress Tracker</div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-num" id="prog-pct" style="color:var(--cyan)">0%</div>
+        <div class="stat-lbl">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="prog-streak" style="color:var(--amber)">0🔥</div>
+        <div class="stat-lbl">Streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="prog-score" style="color:var(--lime)">0%</div>
+        <div class="stat-lbl">Avg Score</div>
+      </div>
+    </div>
+    <div class="section-title">Subject Progress</div>
+    <div class="subj-bar" id="subjBars"></div>
+    <div class="section-title">Recent Scores</div>
+    <div class="weekly-chart">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:4px">Assignment scores (last 7 completed)</div>
+      <div class="chart-bars" id="weeklyBars"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav nav-hidden" id="bottomNav">
+    <div class="nav-item active" onclick="navigate('screen-dashboard')" id="nav-dashboard">
+      <div class="nav-icon">🏠</div><div class="nav-label">HOME</div>
+    </div>
+    <div class="nav-item" onclick="navigate('screen-study')" id="nav-study">
+      <div class="nav-icon">📖</div><div class="nav-label">STUDY</div>
+    </div>
+    <div class="nav-item" onclick="navigate('screen-assignment')" id="nav-assignment">
+      <div class="nav-icon">📝</div><div class="nav-label">MCQs</div>
+    </div>
+    <div class="nav-item" onclick="navigate('screen-chat')" id="nav-chat">
+      <div class="nav-icon">🤖</div><div class="nav-label">TUTOR</div>
+    </div>
+    <div class="nav-item" onclick="navigate('screen-timetable')" id="nav-timetable">
+      <div class="nav-icon">📅</div><div class="nav-label">PLAN</div>
+    </div>
+    <div class="nav-item" onclick="navigate('screen-progress')" id="nav-progress">
+      <div class="nav-icon">📊</div><div class="nav-label">STATS</div>
+    </div>
+  </nav>
+</div>
+
+<script>
+const API_KEY = 'AIzaSyDScWOh7p7UiNYDFRspSpZwPBZ_Obsz6Ag';
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`;
+
+let userData = {name:'',months:6,hours:4,startDate:''};
+let timetable = [];
+let assignments = {};
+let doneDays = new Set();
+let scores = {};
+let streak = 0;
+let lastDoneDate = ''; // Track actual date of last completion for streak
+let chatHistory = [];
+let chatMessages = []; // Persisted chat messages [{role, text, time}]
+let viewingDay = 1; // The day currently being viewed on the study page
+let currentDay = 1;
+let calendarMonth = 0;
+
+const SUBJECTS = {
+  'Engineering Mathematics':    {color:'#f59e0b',short:'MATH',cls:'math'},
+  'Structural Analysis':         {color:'#3b82f6',short:'STRC',cls:'struct'},
+  'RCC & Steel Design':          {color:'#6366f1',short:'RCC ',cls:'rcc'},
+  'Fluid Mechanics':             {color:'#06b6d4',short:'FLUD',cls:'fluid'},
+  'Geotechnical Engineering':    {color:'#8b5cf6',short:'GEO ',cls:'geo'},
+  'Transportation Engineering':  {color:'#10b981',short:'TRAN',cls:'trans'},
+  'Environmental Engineering':   {color:'#f97316',short:'ENVR',cls:'env'},
+  'Surveying':                   {color:'#ec4899',short:'SURV',cls:'surv'},
+  'General Aptitude':            {color:'#14b8a6',short:'APT ',cls:'apt'}
+};
+
+// ─── GEMINI API ─────────────────────────────────────────────
+async function gemini(prompt, jsonMode=true) {
+  const resp = await fetch(GEMINI_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      contents:[{parts:[{text: prompt}]}],
+      generationConfig:{temperature:0.7, maxOutputTokens:8192}
+    })
+  });
+  const data = await resp.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  if (!jsonMode) return text;
+  const clean = text.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+  return JSON.parse(clean);
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning ☀️';
+  if (h < 17) return 'Good afternoon 👋';
+  return 'Good evening 🌙';
+}
+
+function todayDateStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function yesterdayDateStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().split('T')[0];
+}
+
+function calcCurrentDay() {
+  if (!timetable.length || !userData.startDate) return 1;
+  const start = new Date(userData.startDate);
+  start.setHours(0,0,0,0);
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const diff = Math.floor((now - start) / 86400000);
+  return Math.max(1, Math.min(diff + 1, timetable.length));
+}
+
+// ─── ONBOARDING ──────────────────────────────────────────────
+let onboardStep = 0;
+const onboardSteps = [
+  {
+    num:'Step 1 of 4', title:"What's your name?", sub:'Welcome to your GATE Civil journey. Let\'s personalize your experience.',
+    render: () => `<div class="form-field">
+      <label class="field-label">Full Name</label>
+      <input class="field-input" id="ob-name" type="text" placeholder="Enter your name" value="${userData.name}" autofocus>
+    </div>
+    <button class="btn-primary" onclick="nextStep()">Continue →</button>`
+  },
+  {
+    num:'Step 2 of 4', title:'Months until GATE?', sub:'This helps us set the right pace — not too fast, not too slow.',
+    render: () => `<div class="form-field">
+      <label class="field-label">Preparation Time</label>
+      <div class="option-grid">
+        ${[3,4,6,8,10,12].map(m=>`<button class="option-btn ${userData.months==m?'selected':''}" onclick="selectOpt(this,'months',${m})">${m} months</button>`).join('')}
+      </div>
+    </div>
+    <button class="btn-primary" onclick="nextStep()">Continue →</button>`
+  },
+  {
+    num:'Step 3 of 4', title:'Daily study hours?', sub:'Be realistic — consistency beats intensity every time.',
+    render: () => `<div class="form-field">
+      <label class="field-label">Available Hours / Day</label>
+      <div class="option-grid">
+        ${[2,3,4,5,6,8].map(h=>`<button class="option-btn ${userData.hours==h?'selected':''}" onclick="selectOpt(this,'hours',${h})">${h} hrs/day</button>`).join('')}
+      </div>
+    </div>
+    <button class="btn-primary" onclick="nextStep()">Continue →</button>`
+  },
+  {
+    num:'Step 4 of 4', title:"You're all set!", sub:'We\'ll now generate your personalized day-by-day GATE study plan using AI.',
+    render: () => `<div style="margin-bottom:24px">
+      <div style="background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:16px;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:4px">NAME</div>
+        <div style="font-weight:600">${userData.name||'Student'}</div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:16px;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:4px">PREP DURATION</div>
+        <div style="font-weight:600">${userData.months} months · ${userData.months*30} days</div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:16px">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:4px">DAILY TARGET</div>
+        <div style="font-weight:600">${userData.hours} hours/day</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="generatePlan()">🚀 Generate My Study Plan</button>`
+  }
+];
+
+function renderOnboard() {
+  const step = onboardSteps[onboardStep];
+  document.getElementById('onboardContent').innerHTML = `
+    <div class="step-num">${step.num}</div>
+    <div class="step-title">${step.title}</div>
+    <div class="step-sub">${step.sub}</div>
+    ${step.render()}
+  `;
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i) => d.classList.toggle('active', i === onboardStep));
+}
+
+function selectOpt(el, field, val) {
+  el.closest('.option-grid').querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  userData[field] = val;
+}
+
+function nextStep() {
+  if(onboardStep === 0) {
+    const n = document.getElementById('ob-name').value.trim();
+    if(!n) { showToast('Please enter your name'); return; }
+    userData.name = n;
+  }
+  onboardStep = Math.min(onboardStep+1, onboardSteps.length-1);
+  renderOnboard();
+}
+
+async function generatePlan() {
+  userData.startDate = new Date().toISOString();
+  const overlay = document.getElementById('genOverlay');
+  overlay.classList.remove('hidden');
+  const msgs = [
+    'Analyzing GATE Civil syllabus...',
+    'Mapping subjects to optimal schedule...',
+    'Distributing topics week by week...',
+    'Finalizing your personalized plan...'
+  ];
+  let mi = 0;
+  const interval = setInterval(()=>{
+    document.getElementById('genMsg').textContent = msgs[Math.min(mi++, msgs.length-1)];
+  }, 1500);
+
+  try {
+    const prompt = `You are a GATE Civil Engineering expert coach. Generate a day-by-day timetable for a beginner student with ${userData.months} months remaining and ${userData.hours} hours/day available.
+
+Cover ALL these GATE Civil subjects with appropriate weightage:
+- Engineering Mathematics (15%)
+- Structural Analysis (10%)  
+- RCC & Steel Design (10%)
+- Fluid Mechanics (12%)
+- Geotechnical Engineering (10%)
+- Transportation Engineering (8%)
+- Environmental Engineering (8%)
+- Surveying (6%)
+- General Aptitude (15%, distribute throughout)
+
+Total days = ${userData.months * 26} working days.
+Beginner-friendly progression: basics first, then advanced topics.
+Each topic should be a specific subtopic (e.g., "Bernoulli's Equation", "Rankine's Theory of Earth Pressure").
+
+Return ONLY a JSON array (no extra text): [{"day":1,"subject":"Engineering Mathematics","topic":"Limits and Continuity","estimatedHours":${userData.hours}}]
+
+Generate exactly ${Math.min(userData.months*26, 180)} entries.`;
+
+    const data = await gemini(prompt);
+    timetable = data;
+    saveData();
+    clearInterval(interval);
+    overlay.classList.add('hidden');
+    showBottomNav();
+    navigate('screen-dashboard');
+    initDashboard();
+    loadMotivationalQuote();
+    showToast('✅ Study plan generated!');
+  } catch(e) {
+    clearInterval(interval);
+    timetable = generateFallbackTimetable();
+    saveData();
+    overlay.classList.add('hidden');
+    showBottomNav();
+    navigate('screen-dashboard');
+    initDashboard();
+    loadMotivationalQuote();
+    showToast('📚 Plan ready (offline mode)');
+  }
+}
+
+function generateFallbackTimetable() {
+  const subjects = [
+    {s:'Engineering Mathematics', topics:['Limits & Continuity','Matrices & Determinants','Differential Equations','Eigenvalues','Numerical Methods','Linear Algebra','Probability & Statistics','Complex Numbers','Fourier Series','Z-Transform']},
+    {s:'Fluid Mechanics', topics:["Fluid Properties",'Bernoulli\'s Equation','Flow Measurement','Pipe Flow & Friction','Boundary Layer Theory','Hydraulic Machines','Open Channel Flow','Dimensional Analysis','Compressible Flow','Turbulent Flow']},
+    {s:'Structural Analysis', topics:['Determinate Structures','Moment Distribution','Influence Lines','Virtual Work','Slope Deflection Method','Portal Frames','Truss Analysis','Cable Structures','Plastic Analysis','Matrix Methods']},
+    {s:'Geotechnical Engineering', topics:['Soil Classification','Effective Stress','Consolidation','Shear Strength','Rankine Earth Pressure','Coulomb Theory','Bearing Capacity','Pile Foundations','Site Investigation','Compaction']},
+    {s:'RCC & Steel Design', topics:['Limit State Design','Singly Reinforced Beams','Doubly Reinforced Beams','T-Beams','Columns','Footings','Staircase Design','Steel Connections','Plastic Design','Tension Members']},
+    {s:'Transportation Engineering', topics:['Highway Geometric Design','Pavement Design','Traffic Engineering','IRC Standards','Flexible Pavements','Rigid Pavements','Airport Design','Railway Engineering','Bridges','Traffic Signals']},
+    {s:'Environmental Engineering', topics:['Water Demand','Water Treatment','Sedimentation','Filtration','Chlorination','Sewage Treatment','BOD & COD','Activated Sludge','Air Pollution','Solid Waste']},
+    {s:'Surveying', topics:['Levelling','Theodolite Surveying','Triangulation','Contour Maps','Photogrammetry','GPS & Remote Sensing','Plane Table Survey','Error Analysis','Curves','Total Station']},
+    {s:'General Aptitude', topics:['Verbal Reasoning','Numerical Ability','Data Interpretation','Logical Reasoning','Quantitative Aptitude','Reading Comprehension','Sentence Completion','Critical Reasoning','Mock Test','Revision']}
+  ];
+  const result = [];
+  let day = 1;
+  const totalDays = Math.min(userData.months * 26, 180);
+  const daysPerSubject = Math.floor(totalDays / subjects.length);
+  subjects.forEach(({s,topics}) => {
+    for(let i = 0; i < daysPerSubject && day <= totalDays; i++, day++) {
+      result.push({day, subject:s, topic:topics[i % topics.length], estimatedHours: userData.hours});
+    }
+  });
+  return result;
+}
+
+// ─── BOTTOM NAV ─────────────────────────────────────────────
+function showBottomNav() {
+  document.getElementById('bottomNav').classList.remove('nav-hidden');
+}
+
+function hideBottomNav() {
+  document.getElementById('bottomNav').classList.add('nav-hidden');
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────
+function navigate(screenId) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+
+  // Sync nav active state
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navId = 'nav-' + screenId.replace('screen-','');
+  const navEl = document.getElementById(navId);
+  if(navEl) navEl.classList.add('active');
+
+  // Show/hide bottom nav
+  if(screenId === 'screen-onboard') {
+    hideBottomNav();
+  } else {
+    showBottomNav();
+  }
+
+  // Load screen-specific data
+  if(screenId==='screen-study') { viewingDay = currentDay; loadStudyPage(); }
+  if(screenId==='screen-assignment') loadAssignment();
+  if(screenId==='screen-timetable') renderCalendar();
+  if(screenId==='screen-progress') renderProgress();
+  if(screenId==='screen-chat') restoreChatUI();
+}
+
+function goToStudy() {
+  viewingDay = currentDay;
+  navigate('screen-study');
+}
+
+function goToStudyDay(dayNum) {
+  viewingDay = dayNum;
+  closeDetail();
+  navigate('screen-study');
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────
+function initDashboard() {
+  if(!timetable.length) return;
+  currentDay = calcCurrentDay();
+  viewingDay = currentDay;
+  const today = timetable[currentDay-1] || timetable[0];
+  
+  document.getElementById('dash-greeting').textContent = getGreeting();
+  document.getElementById('dash-name').textContent = userData.name || 'Student';
+  document.getElementById('dash-streak').textContent = streak;
+  document.getElementById('hero-day').textContent = `Day ${currentDay} · Today`;
+  document.getElementById('hero-subject').textContent = today?.subject || '—';
+  document.getElementById('hero-topic').textContent = today?.topic || '—';
+  document.getElementById('hero-dayn').textContent = currentDay;
+  document.getElementById('hero-total').textContent = timetable.length;
+  document.getElementById('hero-done').textContent = doneDays.size;
+
+  const pct = timetable.length ? Math.round((doneDays.size / timetable.length) * 100) : 0;
+  const offset = 176 - (176 * pct / 100);
+  document.getElementById('ringProg').style.strokeDashoffset = offset;
+  document.getElementById('ringPct').textContent = pct + '%';
+}
+
+async function loadMotivationalQuote() {
+  try {
+    const q = await gemini(`Generate ONE short motivational quote (max 25 words) for a GATE Civil Engineering student who is on day ${currentDay} of their preparation. Be specific and inspiring. Return only the quote text.`, false);
+    document.getElementById('dash-quote').textContent = '"' + q.trim().replace(/^"|"$/g,'') + '"';
+  } catch(e) {
+    const quotes = [
+      '"Every formula you master is a step closer to your dream IIT seat."',
+      '"GATE is not about talent, it\'s about consistency. Show up every day."',
+      '"The structure that takes the most load is the one built strongest — just like you."',
+    ];
+    document.getElementById('dash-quote').textContent = quotes[Math.floor(Math.random()*quotes.length)];
+  }
+}
+
+// ─── STUDY PAGE ─────────────────────────────────────────────
+function changeStudyDay(dir) {
+  const newDay = viewingDay + dir;
+  if (newDay < 1 || newDay > timetable.length) return;
+  viewingDay = newDay;
+  loadStudyPage();
+}
+
+async function loadStudyPage() {
+  if(!timetable.length) return;
+  const entry = timetable[viewingDay-1] || timetable[0];
+  const isToday = viewingDay === currentDay;
+  
+  document.getElementById('study-daynum').textContent = isToday ? `Day ${viewingDay} · Today` : `Day ${viewingDay}`;
+  document.getElementById('study-subject').textContent = entry.subject;
+  document.getElementById('study-topic').textContent = entry.topic;
+  document.getElementById('study-meta').textContent = `~${entry.estimatedHours} hrs estimated`;
+  document.getElementById('studyDayInfo').textContent = `Day ${viewingDay} of ${timetable.length}`;
+
+  // Day navigation buttons
+  document.getElementById('prevDayBtn').disabled = viewingDay <= 1;
+  document.getElementById('nextDayBtn').disabled = viewingDay >= timetable.length;
+
+  const subj = SUBJECTS[entry.subject] || {color:SUBJECTS['Engineering Mathematics'].color};
+  const banner = document.getElementById('studyBanner');
+  banner.style.background = subj.color + '15';
+  banner.style.borderColor = subj.color + '40';
+  document.getElementById('study-subject').style.color = subj.color;
+
+  const done = doneDays.has(viewingDay);
+  const btn = document.getElementById('markDoneBtn');
+  btn.classList.toggle('done', done);
+  btn.textContent = done ? '✓ Completed!' : '✓ Mark Topic as Done';
+  btn.disabled = done;
+
+  // Next topic button
+  const nextWrap = document.getElementById('nextTopicWrap');
+  if (done && viewingDay < timetable.length) {
+    const nextEntry = timetable[viewingDay];
+    nextWrap.innerHTML = `<button class="next-topic-btn" onclick="changeStudyDay(1)">Next Topic: ${nextEntry.topic} →</button>`;
+  } else {
+    nextWrap.innerHTML = '';
+  }
+
+  loadYouTubeVideos(entry.subject, entry.topic);
+  loadTopicSummary(entry.subject, entry.topic);
+}
+
+async function loadYouTubeVideos(subject, topic) {
+  const vList = document.getElementById('video-list');
+  vList.innerHTML = '<div class="loader"><span></span><span></span><span></span></div>';
+  
+  const searchQuery = encodeURIComponent(`${topic} ${subject} GATE Civil Engineering lecture`);
+  const ytSearchUrl = `https://www.youtube.com/results?search_query=${searchQuery}`;
+  
+  const videos = [
+    {title:`${topic} — GATE Civil Lecture (NPTEL)`, channel:'NPTEL Civil Engineering', views:'124K', duration:'28:15', query: encodeURIComponent(`${topic} GATE Civil NPTEL lecture`)},
+    {title:`${topic} — Solved Problems for GATE CE`, channel:'GATEWallah CE', views:'89K', duration:'35:42', query: encodeURIComponent(`${topic} GATE Civil solved problems GATEWallah`)},
+    {title:`${topic} — Complete Concepts Explained`, channel:'Unacademy GATE CE', views:'67K', duration:'22:18', query: encodeURIComponent(`${topic} GATE Civil concepts Unacademy`)},
+  ];
+
+  const subj = SUBJECTS[subject] || {color:'#3b82f6'};
+
+  setTimeout(() => {
+    vList.innerHTML = videos.map(v => `
+      <div class="video-item" onclick="window.open('https://www.youtube.com/results?search_query=${v.query}','_blank')">
+        <div class="video-thumb" style="background:${subj.color}22;border:1px solid ${subj.color}33">
+          <div class="play-overlay">▶</div>
+        </div>
+        <div class="video-info">
+          <div class="vi-title">${v.title}</div>
+          <div class="vi-meta">${v.channel} · ${v.views} views · ${v.duration}</div>
+          <div class="yt-external">↗ Opens YouTube</div>
+        </div>
+      </div>
+    `).join('') + `
+    <div style="margin-top:8px;text-align:center">
+      <a href="${ytSearchUrl}" target="_blank" style="font-size:11px;color:var(--cyan);text-decoration:none;font-weight:600;letter-spacing:0.5px">🔍 Search all videos on YouTube →</a>
+    </div>`;
+  }, 400);
+}
+
+async function loadTopicSummary(subject, topic) {
+  document.getElementById('study-summary').innerHTML = '<div class="loader"><span></span><span></span><span></span></div>';
+  try {
+    const summary = await gemini(`You are a GATE Civil Engineering expert. Write a beginner-friendly topic summary for "${topic}" from "${subject}" for GATE Civil exam preparation.
+
+Format: 3 short paragraphs (total ~120 words).
+- Para 1: What it is and why it's important for GATE
+- Para 2: Key formula or concept (use simple notation)
+- Para 3: GATE exam tips for this topic
+
+Write in simple, clear language for a 2nd/3rd year B.Tech student. Return only the 3 paragraphs, no headings.`, false);
+    
+    const paras = summary.trim().split('\n\n').filter(p=>p.trim());
+    document.getElementById('study-summary').innerHTML = paras.map(p=>`<p>${p.trim()}</p>`).join('');
+  } catch(e) {
+    document.getElementById('study-summary').innerHTML = `
+      <p><strong>${topic}</strong> is a fundamental concept in ${subject} that carries significant weight in GATE Civil. Understanding the core principles is essential for both objective and numerical questions.</p>
+      <p>Focus on the governing equations and their derivations. GATE frequently tests the application of these formulas in standard configurations and boundary conditions.</p>
+      <p>Practice at least 10-15 previous year GATE questions on this topic. Most questions follow predictable patterns — master those and you'll handle 80% of exam questions with confidence.</p>`;
+  }
+}
+
+function markDone() {
+  doneDays.add(viewingDay);
+  
+  // Streak logic: only increment if yesterday was done OR this is the first completion today
+  const today = todayDateStr();
+  const yesterday = yesterdayDateStr();
+  
+  if (lastDoneDate === today) {
+    // Already logged today, streak doesn't change further
+  } else if (lastDoneDate === yesterday || lastDoneDate === '') {
+    // Consecutive day or first ever — increment streak
+    streak++;
+    lastDoneDate = today;
+  } else {
+    // Streak broken — start fresh at 1
+    streak = 1;
+    lastDoneDate = today;
+  }
+  
+  saveData();
+  
+  const btn = document.getElementById('markDoneBtn');
+  btn.classList.add('done');
+  btn.textContent = '✓ Completed!';
+  btn.disabled = true;
+
+  // Show next topic button
+  if (viewingDay < timetable.length) {
+    const nextEntry = timetable[viewingDay];
+    document.getElementById('nextTopicWrap').innerHTML = 
+      `<button class="next-topic-btn" onclick="changeStudyDay(1)">Next Topic: ${nextEntry.topic} →</button>`;
+  }
+
+  initDashboard();
+  showToast('🎉 Topic marked complete!');
+}
+
+// ─── ASSIGNMENT ──────────────────────────────────────────────
+async function loadAssignment() {
+  if(!timetable.length) return;
+  const today = timetable[currentDay-1] || timetable[0];
+  document.getElementById('assign-topic-label').textContent = `${today.subject} · ${today.topic}`;
+
+  const cached = assignments[currentDay];
+  if(cached) { renderAssignment(cached, today); return; }
+
+  document.getElementById('assignment-content').innerHTML = `
+    <div style="padding:40px;text-align:center">
+      <div class="loader"><span></span><span></span><span></span></div>
+      <div style="margin-top:16px;font-size:13px;color:var(--text3)">Generating GATE-style MCQs for ${today.topic}...</div>
+    </div>`;
+
+  try {
+    const qs = await gemini(`You are a GATE Civil Engineering question setter. Generate exactly 5 GATE-style MCQ questions on the topic "${today.topic}" from "${today.subject}".
+
+Rules:
+- Difficulty: mix of easy(2), medium(2), hard(1)
+- Each question has 4 options (A, B, C, D)
+- Include numerical questions where applicable
+- Each has a correct answer and 2-line explanation
+
+Return ONLY valid JSON array:
+[{"q":"Question text","options":{"A":"opt1","B":"opt2","C":"opt3","D":"opt4"},"answer":"A","explanation":"Brief explanation"}]`);
+    
+    assignments[currentDay] = {questions: qs, userAnswers: {}, score: null};
+    saveData();
+    renderAssignment(assignments[currentDay], today);
+  } catch(e) {
+    const fallback = [
+      {q:`Which of the following best describes the principle of ${today.topic}?`, options:{A:'Option A - Basic definition',B:'Option B - Incorrect statement',C:'Option C - Partial truth',D:'Option D - Complete description'},answer:'D',explanation:`${today.topic} follows the fundamental principles of ${today.subject}. Option D correctly captures the complete definition.`},
+      {q:`In the context of GATE Civil, what is the primary application of ${today.topic}?`,options:{A:'Structural load analysis',B:'Design calculations',C:'Field measurements',D:'All of the above'},answer:'D',explanation:'All options represent valid applications of this concept in civil engineering practice.'},
+      {q:`A civil engineer applies ${today.topic} to calculate the output. If input parameter = 100 units, what is the typical range of output?`,options:{A:'10-50 units',B:'50-100 units',C:'100-200 units',D:'Depends on material properties'},answer:'D',explanation:'The output depends on material properties and boundary conditions, making D the most complete answer.'},
+      {q:`Which formula is directly associated with ${today.topic}?`,options:{A:'σ = E·ε',B:'Q = VA',C:'F = ma',D:'Depends on specific application'},answer:'D',explanation:'The specific formula depends on the application context within '+today.subject+'.'},
+      {q:`According to GATE CE ${new Date().getFullYear()-1} pattern, questions on ${today.topic} typically involve:`,options:{A:'Pure theory only',B:'Numerical calculations',C:'Both theory and numericals',D:'Formula memorization only'},answer:'C',explanation:'GATE typically combines conceptual understanding with numerical problem-solving for this topic.'}
+    ];
+    assignments[currentDay] = {questions: fallback, userAnswers: {}, score: null};
+    saveData();
+    renderAssignment(assignments[currentDay], today);
+  }
+}
+
+function renderAssignment(data, today) {
+  const {questions, userAnswers, score} = data;
+  let html = '';
+  
+  if(score !== null) {
+    const pct = Math.round((score / questions.length) * 100);
+    html += `<div class="score-banner">
+      <div class="score-val">${score}/${questions.length}</div>
+      <div class="score-label">${pct}% · ${pct>=80?'Excellent!':pct>=60?'Good job!':'Keep practicing!'}</div>
+    </div>`;
+  }
+
+  questions.forEach((q, i) => {
+    const answered = userAnswers[i] !== undefined;
+    const submitted = score !== null;
+    const ua = userAnswers[i];
+    html += `<div class="question-card">
+      <div class="q-num">Question ${i+1} of ${questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">
+        ${Object.entries(q.options).map(([k,v])=>{
+          let cls = '';
+          if(submitted) {
+            if(k===q.answer) cls='correct';
+            else if(k===ua) cls='wrong';
+          } else if(k===ua) cls='selected';
+          return `<button class="q-opt ${cls}" ${submitted?'disabled':''} onclick="answerQ(${i},'${k}','${q.answer}')">
+            <span class="opt-letter">${k}</span>${v}
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="explanation ${submitted?'show':''}">${submitted?'💡 '+q.explanation:q.explanation}</div>
+    </div>`;
+  });
+
+  // Show submit button only when all questions answered but not yet submitted
+  const allAnswered = Object.keys(userAnswers).length === questions.length;
+  if(score === null && allAnswered) {
+    html += `<div style="padding:0 20px 16px"><button class="btn-primary" onclick="submitAssignment()">Submit & See Score</button></div>`;
+  }
+
+  document.getElementById('assignment-content').innerHTML = html;
+}
+
+function answerQ(qIdx, chosen, correct) {
+  const data = assignments[currentDay];
+  if(!data || data.score !== null) return; // Already submitted
+  if(data.userAnswers[qIdx] !== undefined) return; // Already answered this q
+  data.userAnswers[qIdx] = chosen;
+  saveData();
+  renderAssignment(data, timetable[currentDay-1]);
+}
+
+function submitAssignment() {
+  const data = assignments[currentDay];
+  if (!data || data.score !== null) return;
+  let sc = 0;
+  data.questions.forEach((q,i) => { if(data.userAnswers[i]===q.answer) sc++; });
+  data.score = sc;
+  scores[currentDay] = Math.round((sc/data.questions.length)*100);
+  saveData();
+  renderAssignment(data, timetable[currentDay-1]);
+  showToast(`📊 Score: ${sc}/${data.questions.length}`);
+}
+
+// ─── CHAT ────────────────────────────────────────────────────
+const SYS_PROMPT = `You are an expert GATE Civil Engineering tutor with 15+ years of experience. You help B.Tech Civil Engineering students (2nd-4th year) prepare for GATE exam.
+
+Your expertise covers ALL GATE CE subjects:
+- Engineering Mathematics, Structural Analysis, RCC & Steel Design
+- Fluid Mechanics & Hydraulics, Geotechnical Engineering
+- Transportation Engineering, Environmental Engineering, Surveying
+
+Response style:
+- Clear, beginner-friendly explanations
+- Use simple notation for formulas
+- Provide GATE-specific tips and previous year exam context
+- Keep answers focused and practical
+- For numerical problems, show step-by-step solutions
+- Mention important formulas and their conditions
+
+Always connect answers to GATE exam relevance.`;
+
+const WELCOME_MSG = {role:'bot', text:'👋 Hello! I\'m your GATE Civil Engineering AI tutor. I can help you with:<br><br>• Concept explanations & derivations<br>• Numerical problem solving<br>• Formula clarification<br>• GATE strategy & tips<br><br>What would you like to learn today?', time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
+
+function restoreChatUI() {
+  const container = document.getElementById('chatMessages');
+  container.innerHTML = '';
+  
+  const messages = chatMessages.length > 0 ? chatMessages : [WELCOME_MSG];
+  messages.forEach(m => {
+    const div = document.createElement('div');
+    div.className = `msg ${m.role === 'user' ? 'user' : 'bot'}`;
+    div.innerHTML = `<div class="msg-bubble">${m.text}</div><div class="msg-time">${m.time}</div>`;
+    container.appendChild(div);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  autoResize(input);
+  
+  const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  
+  // Add user message
+  chatMessages.push({role:'user', text: msg.replace(/</g,'&lt;').replace(/>/g,'&gt;'), time: now});
+  chatHistory.push({role:'user', content: msg});
+  appendMsgDOM('user', msg.replace(/</g,'&lt;').replace(/>/g,'&gt;'), now);
+  saveData();
+  
+  document.getElementById('sendBtn').disabled = true;
+  const typingId = appendTyping();
+  
+  try {
+    const contextMsgs = chatHistory.slice(-8);
+    const prompt = SYS_PROMPT + '\n\nConversation:\n' + 
+      contextMsgs.slice(0,-1).map(m=>`${m.role==='user'?'Student':'Tutor'}: ${m.content}`).join('\n') +
+      `\n\nStudent: ${msg}\n\nTutor:`;
+    
+    const reply = await gemini(prompt, false);
+    removeTyping(typingId);
+    const cleanReply = reply.trim();
+    const replyTime = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    
+    chatMessages.push({role:'bot', text: cleanReply.replace(/\n/g,'<br>'), time: replyTime});
+    chatHistory.push({role:'assistant', content: cleanReply});
+    appendMsgDOM('bot', cleanReply.replace(/\n/g,'<br>'), replyTime);
+    saveData();
+  } catch(e) {
+    removeTyping(typingId);
+    const errMsg = `I apologize, I'm having connectivity issues. Please try again. In the meantime, I recommend checking NPTEL lectures and standard references.`;
+    const errTime = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    chatMessages.push({role:'bot', text: errMsg, time: errTime});
+    appendMsgDOM('bot', errMsg, errTime);
+    saveData();
+  }
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function appendMsgDOM(role, text, time) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${time}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function appendTyping() {
+  const msgs = document.getElementById('chatMessages');
+  const id = 'typing-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = id;
+  div.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) {
+  document.getElementById(id)?.remove();
+}
+
+function sendQuick(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendChat();
+}
+
+function handleChatKey(e) {
+  if(e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// ─── TIMETABLE / CALENDAR ────────────────────────────────────
+function getCalendarBounds() {
+  if (!timetable.length || !userData.startDate) return {minMonth:0,maxMonth:0};
+  const start = new Date(userData.startDate);
+  const endDate = new Date(start);
+  endDate.setDate(endDate.getDate() + timetable.length);
+  
+  const startMonthIndex = start.getFullYear() * 12 + start.getMonth();
+  const endMonthIndex = endDate.getFullYear() * 12 + endDate.getMonth();
+  return {startMonthIndex, endMonthIndex};
+}
+
+function renderCalendar() {
+  if(!timetable.length) return;
+  const totalDays = timetable.length;
+  const startDate = new Date(userData.startDate || new Date());
+  
+  const viewDate = new Date(startDate);
+  viewDate.setMonth(viewDate.getMonth() + calendarMonth);
+  const month = viewDate.getMonth();
+  const year = viewDate.getFullYear();
+  
+  document.getElementById('cal-month-label').textContent = 
+    viewDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  
+  const done = doneDays.size;
+  document.getElementById('cal-progress-label').textContent = `${done} / ${totalDays} days`;
+
+  // Calendar bounds
+  const bounds = getCalendarBounds();
+  const currentMonthIndex = viewDate.getFullYear() * 12 + viewDate.getMonth();
+  document.getElementById('calPrevBtn').disabled = currentMonthIndex <= bounds.startMonthIndex;
+  document.getElementById('calNextBtn').disabled = currentMonthIndex >= bounds.endMonthIndex;
+
+  // Compute date range text
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + totalDays - 1);
+  document.getElementById('tt-range').textContent = 
+    `${startDate.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} — ${endDate.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}`;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  let cells = '';
+  for(let i=0;i<firstDay;i++) cells += `<div class="cal-cell empty"></div>`;
+  
+  for(let d=1;d<=daysInMonth;d++) {
+    const cellDate = new Date(year,month,d);
+    cellDate.setHours(0,0,0,0);
+    const sDate = new Date(startDate);
+    sDate.setHours(0,0,0,0);
+    const diffDays = Math.floor((cellDate-sDate)/(86400000));
+    const dayEntry = diffDays >= 0 && diffDays < timetable.length ? timetable[diffDays] : null;
+    const isToday = cellDate.getTime() === today.getTime();
+    const isDone = diffDays >= 0 && doneDays.has(diffDays+1);
+    
+    let dotHtml = '';
+    if(dayEntry) {
+      const subj = SUBJECTS[dayEntry.subject] || {color:'#64748b'};
+      const short = (SUBJECTS[dayEntry.subject]?.short || dayEntry.subject.slice(0,4)).trim();
+      dotHtml = `<div class="cal-subj-dot" style="background:${subj.color}22;color:${subj.color};border:1px solid ${subj.color}44;${isDone?'opacity:0.5':''}">${isDone?'✓':short.slice(0,2)}</div>`;
+    }
+    
+    cells += `<div class="cal-cell ${isToday?'today':''}" onclick="${dayEntry?`showDayDetail(${diffDays+1})`:''}"${dayEntry?'':' style="cursor:default"'}>
+      <div class="cal-date">${d}</div>
+      ${dotHtml}
+    </div>`;
+  }
+  
+  document.getElementById('calCells').innerHTML = cells;
+  
+  const subjsSeen = [...new Set(timetable.map(t=>t.subject))];
+  document.getElementById('ttLegend').innerHTML = subjsSeen.map(s=>{
+    const subj = SUBJECTS[s] || {color:'#64748b'};
+    return `<div class="legend-item"><div class="legend-dot" style="background:${subj.color}"></div>${s.split(' ')[0]}</div>`;
+  }).join('');
+}
+
+function changeMonth(dir) {
+  const startDate = new Date(userData.startDate || new Date());
+  const viewDate = new Date(startDate);
+  viewDate.setMonth(viewDate.getMonth() + calendarMonth + dir);
+  
+  const bounds = getCalendarBounds();
+  const targetMonthIndex = viewDate.getFullYear() * 12 + viewDate.getMonth();
+  
+  if (targetMonthIndex < bounds.startMonthIndex || targetMonthIndex > bounds.endMonthIndex) return;
+  
+  calendarMonth += dir;
+  renderCalendar();
+}
+
+function goToTodayMonth() {
+  const startDate = new Date(userData.startDate || new Date());
+  startDate.setHours(0,0,0,0);
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  calendarMonth = (now.getFullYear() - startDate.getFullYear()) * 12 + (now.getMonth() - startDate.getMonth());
+  renderCalendar();
+}
+
+function showDayDetail(dayNum) {
+  const entry = timetable[dayNum-1];
+  if(!entry) return;
+  const subj = SUBJECTS[entry.subject] || {color:'#64748b'};
+  const isDone = doneDays.has(dayNum);
+  const score = scores[dayNum];
+  
+  document.getElementById('detailContent').innerHTML = `
+    <div style="margin-bottom:16px">
+      <div style="font-size:11px;color:${subj.color};letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:6px">Day ${dayNum}</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:4px">${entry.topic}</div>
+      <div style="font-size:13px;color:var(--text2)">${entry.subject}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div style="background:var(--navy);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:20px">${isDone?'✅':'⏳'}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">${isDone?'Completed':'Pending'}</div>
+      </div>
+      <div style="background:var(--navy);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:${score?'var(--lime)':'var(--text3)'};font-family:monospace">${score?score+'%':'—'}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">MCQ Score</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:16px">~${entry.estimatedHours} hrs · ${entry.subject}</div>
+    <button onclick="goToStudyDay(${dayNum})" style="width:100%;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border:none;border-radius:10px;padding:12px;color:#000;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s">📖 Study This Topic</button>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detailModal').classList.remove('open');
+}
+
+// ─── PROGRESS ────────────────────────────────────────────────
+function renderProgress() {
+  if(!timetable.length) return;
+  const pct = Math.round((doneDays.size / timetable.length) * 100);
+  const allScores = Object.values(scores);
+  const avgScore = allScores.length ? 
+    Math.round(allScores.reduce((a,b)=>a+b,0)/allScores.length) : 0;
+  
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-streak').textContent = streak + '🔥';
+  document.getElementById('prog-score').textContent = avgScore + '%';
+
+  // Subject progress bars
+  const subjMap = {};
+  timetable.forEach(t => {
+    if(!subjMap[t.subject]) subjMap[t.subject] = {total:0,done:0};
+    subjMap[t.subject].total++;
+  });
+  doneDays.forEach(d => {
+    const entry = timetable[d-1];
+    if(entry && subjMap[entry.subject]) subjMap[entry.subject].done++;
+  });
+
+  document.getElementById('subjBars').innerHTML = Object.entries(subjMap).map(([s,v])=>{
+    const subj = SUBJECTS[s] || {color:'#64748b'};
+    const p = v.total ? Math.round((v.done/v.total)*100) : 0;
+    return `<div class="bar-row">
+      <div class="bar-name" style="font-size:10px">${s.split(' ')[0]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${subj.color}"></div></div>
+      <div class="bar-pct">${p}%</div>
+    </div>`;
+  }).join('');
+
+  // Weekly chart: show last 7 ACTUAL scores (real data, not random)
+  const scoreEntries = Object.entries(scores).sort((a,b)=>Number(a[0])-Number(b[0]));
+  const recentScores = scoreEntries.slice(-7);
+  
+  if (recentScores.length === 0) {
+    document.getElementById('weeklyBars').innerHTML = 
+      '<div style="width:100%;text-align:center;font-size:12px;color:var(--text3);padding:20px 0">Complete MCQ assignments to see scores here</div>';
+    return;
+  }
+  
+  const maxS = Math.max(...recentScores.map(s=>s[1]), 1);
+  document.getElementById('weeklyBars').innerHTML = recentScores.map(([day, sc])=>{
+    const h = Math.round((sc/100)*72);
+    const color = sc>=80?'var(--lime)':sc>=60?'var(--cyan)':'var(--amber)';
+    return `<div class="chart-bar-wrap">
+      <div class="chart-score">${sc}%</div>
+      <div class="chart-bar" style="height:${h}px;background:${color}"></div>
+      <div class="chart-day">D${day}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────
+function openSettings() {
+  document.getElementById('set-name').textContent = userData.name || '—';
+  document.getElementById('set-duration').textContent = userData.months + ' months';
+  document.getElementById('set-hours').textContent = userData.hours + ' hrs/day';
+  document.getElementById('set-start').textContent = userData.startDate ? 
+    new Date(userData.startDate).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—';
+  document.getElementById('set-done').textContent = `${doneDays.size} / ${timetable.length}`;
+  document.getElementById('settingsModal').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+
+function resetApp() {
+  if(!confirm('Are you sure you want to reset all data? This will delete your study plan, progress, chat history, and scores. This cannot be undone.')) return;
+  localStorage.removeItem('gp_user');
+  localStorage.removeItem('gp_tt');
+  localStorage.removeItem('gp_done');
+  localStorage.removeItem('gp_assign');
+  localStorage.removeItem('gp_scores');
+  localStorage.removeItem('gp_streak');
+  localStorage.removeItem('gp_lastDone');
+  localStorage.removeItem('gp_chatMsgs');
+  
+  userData = {name:'',months:6,hours:4,startDate:''};
+  timetable = [];
+  assignments = {};
+  doneDays = new Set();
+  scores = {};
+  streak = 0;
+  lastDoneDate = '';
+  chatHistory = [];
+  chatMessages = [];
+  currentDay = 1;
+  viewingDay = 1;
+  calendarMonth = 0;
+  onboardStep = 0;
+  
+  closeSettings();
+  hideBottomNav();
+  navigate('screen-onboard');
+  renderOnboard();
+  showToast('🔄 App reset successfully');
+}
+
+// ─── STORAGE ─────────────────────────────────────────────────
+function saveData() {
+  try {
+    localStorage.setItem('gp_user', JSON.stringify(userData));
+    localStorage.setItem('gp_tt', JSON.stringify(timetable));
+    localStorage.setItem('gp_done', JSON.stringify([...doneDays]));
+    localStorage.setItem('gp_assign', JSON.stringify(assignments));
+    localStorage.setItem('gp_scores', JSON.stringify(scores));
+    localStorage.setItem('gp_streak', streak.toString());
+    localStorage.setItem('gp_lastDone', lastDoneDate);
+    localStorage.setItem('gp_chatMsgs', JSON.stringify(chatMessages));
+  } catch(e){}
+}
+
+function loadData() {
+  try {
+    const u=localStorage.getItem('gp_user');if(u) userData=JSON.parse(u);
+    const t=localStorage.getItem('gp_tt');if(t) timetable=JSON.parse(t);
+    const d=localStorage.getItem('gp_done');if(d) doneDays=new Set(JSON.parse(d));
+    const a=localStorage.getItem('gp_assign');if(a) assignments=JSON.parse(a);
+    const sc=localStorage.getItem('gp_scores');if(sc) scores=JSON.parse(sc);
+    const st=localStorage.getItem('gp_streak');if(st) streak=parseInt(st)||0;
+    const ld=localStorage.getItem('gp_lastDone');if(ld) lastDoneDate=ld;
+    const cm=localStorage.getItem('gp_chatMsgs');if(cm) chatMessages=JSON.parse(cm);
+    return true;
+  } catch(e){return false;}
+}
+
+// ─── TOAST ───────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────
+function init() {
+  const hasData = loadData();
+  
+  // Check if streak should be reset (missed a day)
+  if (lastDoneDate && lastDoneDate !== todayDateStr() && lastDoneDate !== yesterdayDateStr()) {
+    streak = 0;
+    saveData();
+  }
+  
+  if(hasData && timetable.length > 0 && userData.name) {
+    currentDay = calcCurrentDay();
+    viewingDay = currentDay;
+    showBottomNav();
+    navigate('screen-dashboard');
+    initDashboard();
+    loadMotivationalQuote();
+  } else {
+    hideBottomNav();
+    navigate('screen-onboard');
+    renderOnboard();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
